@@ -149,6 +149,22 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Ponto: a hora que vale é a do servidor, nunca a do celular.
+// Carimba e devolve protocolo (comprovante); a gravação segue no Firestore.
+const PONTO_TYPES = ['entry', 'lunch_start', 'lunch_end', 'exit', 'extra_start', 'extra_end'];
+app.get('/api/ponto/hora', (req, res) => {
+  res.json({ serverTime: new Date().toISOString() });
+});
+app.post('/api/ponto/batida', (req, res) => {
+  const { type, userEmail } = req.body || {};
+  if (!PONTO_TYPES.includes(type) || typeof userEmail !== 'string' || !userEmail.includes('@')) {
+    return res.status(400).json({ error: 'Batida inválida: tipo e e-mail são obrigatórios.' });
+  }
+  const serverTime = new Date();
+  const protocolo = `PONTO-${serverTime.getTime().toString(36).toUpperCase()}`;
+  res.json({ serverTime: serverTime.toISOString(), protocolo });
+});
+
 app.post(['/api/ai/consultant', '/api/gemini/chat'], async (req, res) => {
   try {
     const { message, prompt, history = [], context } = req.body;

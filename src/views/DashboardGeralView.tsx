@@ -126,7 +126,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
       return {
         id: task.id, title: task.title,
         client: task.client || 'Sem cliente informado',
-        progress, color: colors[index % colors.length],
+        progress, status: task.status || 'A fazer', color: colors[index % colors.length],
         initials: task.title.substring(0, 2).toUpperCase(),
       };
     }), [tasks]);
@@ -380,7 +380,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
           expensesCurrentMonth: money(expensesCurrentMonth),
           operatingProfit: money(operatingProfit),
           campaigns: displayCampaigns.map((c) => ({ name: c.name, roas: `${c.roas}x`, spend: c.spend })),
-          projects: displayProjects.map((p) => ({ name: p.title, client: p.client, progress: `${p.progress}%` })),
+          projects: displayProjects.map((p) => ({ name: p.title, client: p.client, progress: p.status })),
         },
         message: question,
       };
@@ -925,7 +925,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
                     <div className="w-16 sm:w-20">
                       <div className="flex justify-between text-[10px] text-slate-400 mb-1">
                         <span>Progresso</span>
-                        <span className="font-bold text-slate-200">{proj.progress}%</span>
+                        <span className="font-bold text-slate-200">{proj.status}</span>
                       </div>
                       <div className="w-full bg-[#14244D] h-1.5 rounded-full overflow-hidden">
                         <div

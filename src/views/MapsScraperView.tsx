@@ -87,8 +87,8 @@ export const MapsScraperView: React.FC<MapsScraperViewProps> = ({
   const [manualEmail, setManualEmail] = useState('');
   const [manualWebsite, setManualWebsite] = useState('');
   const [manualInstagram, setManualInstagram] = useState('');
-  const [manualRating, setManualRating] = useState('4.9');
-  const [manualReviews, setManualReviews] = useState('140');
+  const [manualRating, setManualRating] = useState('');
+  const [manualReviews, setManualReviews] = useState('');
 
   const currentGmapsSearchUrl = `https://www.google.com/maps/search/${encodeURIComponent(`${segment} ${city}`)}`;
   const currentInstaSearchUrl = `https://www.instagram.com/explore/tags/${encodeURIComponent(
@@ -196,7 +196,7 @@ export const MapsScraperView: React.FC<MapsScraperViewProps> = ({
               website: l.website || null,
               hasWebsite: typeof l.hasWebsite === 'boolean' ? l.hasWebsite : !!l.website,
               instagram: l.instagram || '',
-              instagramExists: true,
+              instagramExists: !!(l.instagram || '').trim(),
               rating: typeof l.rating === 'number' ? l.rating : 0,
               reviewsCount: typeof l.reviewsCount === 'number' ? l.reviewsCount : 0,
               verified: false,
@@ -258,7 +258,7 @@ export const MapsScraperView: React.FC<MapsScraperViewProps> = ({
         website: manualWebsite || null,
         hasWebsite: !!manualWebsite,
         instagram: manualInstagram || '',
-        instagramExists: true,
+        instagramExists: !!manualInstagram.trim(),
         rating: parseFloat(manualRating) || 0,
         reviewsCount: parseInt(manualReviews) || 0,
         verified: false,
@@ -277,8 +277,8 @@ export const MapsScraperView: React.FC<MapsScraperViewProps> = ({
     setManualEmail('');
     setManualWebsite('');
     setManualInstagram('');
-    setManualRating('4.9');
-    setManualReviews('140');
+    setManualRating('');
+    setManualReviews('');
     setNotification({
       type: 'success',
       message: 'Lead adicionado ao CRM.',

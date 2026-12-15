@@ -23,7 +23,8 @@ export type ViewType =
   | 'admin'
   | 'leadspay-master'
   | 'leadspay-companies'
-  | 'technical-docs';
+  | 'technical-docs'
+  | 'empresas';
 
 export type ViewMode = ViewType;
 
@@ -406,6 +407,8 @@ export type TimeClockType = 'entry' | 'lunch_start' | 'lunch_end' | 'exit' | 'ex
 export interface EmployeeWorkSchedule {
   id: string;
   userId?: string;
+  agencyId?: string; // conta/agência dona da escala (isolamento)
+  companyId?: string; // empresa do funcionário, quando houver
   userEmail: string;
   userName: string;
   userRole: string;
@@ -455,6 +458,31 @@ export interface TimeClockRecord {
   editedBy?: string;
   editedAt?: string;
   editReason?: string;
+  // Ponto enxuto (15/12/2026): batida imutável, sem foto/rosto guardado.
+  agencyId?: string;
+  companyId?: string;
+  metodo?: 'pin' | 'biometria-aparelho' | 'qr-local' | 'login' | 'correcao-aprovada';
+  fonteHora?: 'servidor' | 'aparelho-pendente' | 'gestor';
+  protocolo?: string; // comprovante devolvido pelo servidor
+  correcaoDe?: string; // id da batida original, quando é correção aprovada
+}
+
+/** Solicitação de correção de ponto: funcionário pede, gestor aprova. */
+export interface PontoCorrectionRequest {
+  id: string;
+  userId: string;
+  userEmail: string;
+  userName: string;
+  agencyId?: string;
+  companyId?: string;
+  type: TimeClockType;
+  requestedTimestamp: string; // ISO do horário que deveria constar
+  originalRecordId?: string;
+  reason: string;
+  status: 'pendente' | 'aprovada' | 'recusada';
+  decidedBy?: string;
+  decidedAt?: string;
+  createdAt: string;
 }
 
 export interface LeadershipGoal {
@@ -668,6 +696,7 @@ export interface AppState {
   marketingEmailFlows?: MarketingEmailFlow[];
   marketingCopies?: MarketingCopyScript[];
   timeClockRecords?: TimeClockRecord[];
+  pontoCorrections?: PontoCorrectionRequest[];
   employeeWorkSchedules?: EmployeeWorkSchedule[];
   leadershipGoals?: LeadershipGoal[];
   leadershipNotices?: LeadershipNotice[];

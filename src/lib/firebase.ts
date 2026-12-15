@@ -26,7 +26,6 @@ import {
   writeBatch,
   limit,
 } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
   KPIPeriod,
@@ -51,10 +50,6 @@ import {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-// Storage (PhotoGency "Meus projetos", §3.5): inicializado a partir do config
-// existente (firebase-applet-config.json já traz o storageBucket). O bucket
-// em si só existe se habilitado no console do Firebase — verificado em runtime.
-export const storage = getStorage(app);
 const rawDbId = (firebaseConfig as any).firestoreDatabaseId;
 export const db =
   rawDbId &&

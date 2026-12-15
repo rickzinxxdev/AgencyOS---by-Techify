@@ -267,6 +267,12 @@ export function hasModuleAccess(
     return true;
   }
 
+  // LeadsPay Master/Companies: somente master da plataforma.
+  // Nunca liberar por allowedModules vazio, plano ou papel de dono de empresa.
+  if (moduleId === 'leadspay-master' || moduleId === 'leadspay-companies') {
+    return false;
+  }
+
   // Ponto eletrônico and Meu Perfil are accessible to all registered users
   if (moduleId === 'ponto' || moduleId === 'profile') {
     return true;

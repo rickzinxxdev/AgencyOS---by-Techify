@@ -121,6 +121,23 @@ async function startServer() {
     res.json({ status: 'ok', time: new Date().toISOString() });
   });
 
+  // Ponto: a hora que vale é a do servidor, nunca a do celular.
+  // O servidor carimba e devolve protocolo (comprovante da batida).
+  // A gravação do registro segue no Firestore da conta; aqui só o carimbo.
+  const PONTO_TYPES = ['entry', 'lunch_start', 'lunch_end', 'exit', 'extra_start', 'extra_end'];
+  app.get('/api/ponto/hora', (req, res) => {
+    res.json({ serverTime: new Date().toISOString() });
+  });
+  app.post('/api/ponto/batida', (req, res) => {
+    const { type, userEmail } = req.body || {};
+    if (!PONTO_TYPES.includes(type) || typeof userEmail !== 'string' || !userEmail.includes('@')) {
+      return res.status(400).json({ error: 'Batida inválida: tipo e e-mail são obrigatórios.' });
+    }
+    const serverTime = new Date();
+    const protocolo = `PONTO-${serverTime.getTime().toString(36).toUpperCase()}`;
+    res.json({ serverTime: serverTime.toISOString(), protocolo });
+  });
+
   // AI Consultant endpoint (Powered primarily by Google Gemini AI with key from process.env.GEMINI_API_KEY)
   app.post('/api/ai/consultant', async (req, res) => {
     try {
@@ -346,13 +363,15 @@ Inclua:
       const signature = req.headers['x-leadspay-signature'] as string;
       const secret = process.env.LEADSPAY_WEBHOOK_SECRET;
 
-      // Validação de Segurança (aceita assinatura do ambiente, live secret ou simulador de teste)
-      const isPermittedSignature =
-        signature === 'demo_test_signature' ||
-        signature === 'leadspay_sec_live_981a772f91bc' ||
-        (secret && signature === secret);
-
-      if (secret && !isPermittedSignature) {
+      // Fail closed: sem segredo configurado, nenhum evento de cobrança entra.
+      // Sem assinatura de teste/demo e sem segredo no código.
+      if (!secret) {
+        return res.status(503).json({ error: 'Webhook não configurado no servidor' });
+      }
+      const { timingSafeEqual } = await import('node:crypto');
+      const provided = Buffer.from(signature || '', 'utf8');
+      const expected = Buffer.from(secret, 'utf8');
+      if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
         return res.status(401).json({ error: 'Assinatura inválida' });
       }
 

@@ -8,6 +8,7 @@
  */
 export const EMPLOYEE_MODULE_IDS = [
   'dashboard',
+  'empresas',
   'profile',
   'lideranca',
   'ponto',
@@ -27,7 +28,7 @@ export const EMPLOYEE_MODULE_IDS = [
   'ia-consultora',
   'chat',
 ] as const;
-export const DEFAULT_EMPLOYEE_MODULES: string[] = ['dashboard', 'kanban', 'agenda', 'ponto'];
+export const DEFAULT_EMPLOYEE_MODULES: string[] = ['dashboard', 'empresas', 'kanban', 'agenda', 'ponto'];
 export const EMPLOYEE_MODULE_SET: ReadonlySet<string> = new Set(EMPLOYEE_MODULE_IDS);
 export function splitEmployeeModules(value: unknown) {
   const valid: string[] = [], ignored: string[] = [], seen = new Set<string>();

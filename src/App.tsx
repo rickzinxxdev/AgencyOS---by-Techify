@@ -53,6 +53,7 @@ import { hasModuleAccess, isUserMasterAdmin, ALL_OPERATIONAL_MODULE_IDS, ALL_MOD
 import { LandingView } from './views/LandingView';
 import { TrialSignupView } from './views/TrialSignupView';
 import { DashboardGeralView } from './views/DashboardGeralView';
+import { EmpresasProcessoView } from './views/EmpresasProcessoView';
 import { KPIsView } from './views/KPIsView';
 import { FluxoCaixaView } from './views/FluxoCaixaView';
 import { MapsScraperView } from './views/MapsScraperView';
@@ -74,6 +75,7 @@ import { PainelLiderancaView } from './views/PainelLiderancaView';
 import { PontoView } from './views/PontoView';
 import { EmpresaChatView } from './views/EmpresaChatView';
 import { SecureTimeClockModal } from './components/timeclock/SecureTimeClockModal';
+import { buildCorrectionRecord } from './lib/ponto';
 
 // UID do dono da agência (Rick). Só ele vê o banner de erro do Firestore.
 const AGENCY_OWNER_UID = 'D8wSusAPHhh6Ndy4wRxlYD0WXWU2';
@@ -105,7 +107,7 @@ const VIEW_COLLECTIONS: Partial<Record<ViewType, string[]>> = {
     'marketingCampaigns', 'marketingEditorials', 'marketingFunnels', 'marketingEmailFlows', 'marketingCopies',
     'timeClockRecords', 'leadershipGoals', 'leadershipNotices',
   ],
-  ponto: ['timeClockRecords', 'employeeWorkSchedules'],
+  ponto: ['timeClockRecords', 'employeeWorkSchedules', 'pontoCorrections'],
   chat: ['timeClockRecords', 'prospectionDemands', 'prospectionContracts', 'techifyPackages'],
 };
 
@@ -1182,6 +1184,34 @@ export default function App() {
     }
   };
 
+
+  // Correção de ponto: funcionário pede, gestor aprova. A batida original
+  // nunca muda; aprovação grava lançamento novo ligado ao original.
+  const handleRequestPontoCorrection = async (request: any) => {
+    setState((prev) => ({ ...prev, pontoCorrections: [request, ...(prev.pontoCorrections || [])] }));
+    const targetUid = getWorkspaceTargetUid();
+    if (targetUid) await addCollectionItem(targetUid, 'pontoCorrections', request);
+  };
+
+  const handleDecidePontoCorrection = async (request: any, approved: boolean) => {
+    const decided = {
+      ...request,
+      status: approved ? 'aprovada' : 'recusada',
+      decidedBy: userProfile?.name || userProfile?.email || 'Gestor',
+      decidedAt: new Date().toISOString(),
+    };
+    setState((prev) => ({
+      ...prev,
+      pontoCorrections: (prev.pontoCorrections || []).map((c) => (c.id === request.id ? decided : c)),
+    }));
+    const targetUid = getWorkspaceTargetUid();
+    if (targetUid) await updateCollectionItem(targetUid, 'pontoCorrections', request.id, decided);
+    if (approved) {
+      const original = (state.timeClockRecords || []).find((r) => r.id === request.originalRecordId) || null;
+      await handlePunchTimeClock(buildCorrectionRecord(decided, original, decided.decidedBy, decided.decidedAt));
+    }
+  };
+
   // Leadership Goals Handlers
   const handleAddLeadershipGoal = async (goal: any) => {
     const newItem = { ...goal, id: goal.id || `goal-${Date.now()}` };
@@ -1709,6 +1739,13 @@ export default function App() {
             />
           ) : (
             <>
+              {state.activeView === 'empresas' && (
+                <EmpresasProcessoView
+                  agencyId={dataOwnerUid || userProfile?.uid || user?.uid || 'sem-conta'}
+                  userName={userProfile?.name || 'Equipe'}
+                />
+              )}
+
               {state.activeView === 'dashboard' && (
                 <DashboardGeralView
                   userProfile={userProfile}
@@ -1923,14 +1960,16 @@ export default function App() {
               {state.activeView === 'ponto' && (
                 <PontoView
                   userProfile={userProfile}
+                  agencyId={dataOwnerUid || userProfile?.uid || user?.uid || undefined}
                   timeClockRecords={state.timeClockRecords}
+                  pontoCorrections={state.pontoCorrections}
                   employeeWorkSchedules={state.employeeWorkSchedules}
                   onPunchTimeClock={handlePunchTimeClock}
-                  onDeleteTimeClockRecord={handleDeleteTimeClockRecord}
-                  onUpdateTimeClockRecord={handleUpdateTimeClockRecord}
                   onOpenPunchModal={() => setShowPunchModal(true)}
                   onSaveSchedule={handleSaveEmployeeSchedule}
                   onDeleteSchedule={handleDeleteEmployeeSchedule}
+                  onRequestCorrection={handleRequestPontoCorrection}
+                  onDecideCorrection={handleDecidePontoCorrection}
                 />
               )}
 
@@ -1994,20 +2033,18 @@ export default function App() {
         </main>
       </div>
 
-      {/* Floating AI Assistant Widget — só na Visão Geral (dashboard). */}
-      {state.activeView === 'dashboard' && (
-        <AIAssistantWidget onOpen={() => setView('ia-consultora')} />
-      )}
+      {/* Floating AI Assistant Widget */}
+      <AIAssistantWidget />
 
       {/* Secure Time Clock Modal (Bater Ponto Seguro) */}
       <SecureTimeClockModal
         isOpen={showPunchModal}
         onClose={() => setShowPunchModal(false)}
         userProfile={userProfile}
+        agencyId={dataOwnerUid || userProfile?.uid || user?.uid || undefined}
         timeClockRecords={state.timeClockRecords}
         employeeWorkSchedules={state.employeeWorkSchedules}
         onPunchTimeClock={handlePunchTimeClock}
-        onDeleteTimeClockRecord={handleDeleteTimeClockRecord}
         onOpenScheduleSettings={() => {
           setShowPunchModal(false);
           setView('ponto');

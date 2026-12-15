@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   Bot,
+  Building2,
   CalendarDays,
   Calculator,
   ChevronDown,
@@ -64,6 +65,7 @@ const navigationGroups: NavigationGroup[] = [
     title: 'Clientes e vendas',
     icon: Users,
     items: [
+      { id: 'empresas', label: 'Empresas', icon: Building2, description: 'Processo: cadastro até resultado' },
       { id: 'prospection', label: 'Clientes e prospecção', icon: Users, description: 'Contatos, propostas e contratos' },
       { id: 'maps-scraper', label: 'Encontrar clientes', icon: MapPin, description: 'Buscar novos leads no Maps' },
       { id: 'agenda', label: 'Agenda e reuniões', icon: CalendarDays },
