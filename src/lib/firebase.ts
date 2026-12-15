@@ -26,6 +26,7 @@ import {
   writeBatch,
   limit,
 } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
   KPIPeriod,
@@ -50,6 +51,7 @@ import {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+export const storage = getStorage(app);
 const rawDbId = (firebaseConfig as any).firestoreDatabaseId;
 export const db =
   rawDbId &&
