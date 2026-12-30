@@ -115,7 +115,7 @@ export const EstoqueView: React.FC<EstoqueViewProps> = ({ items = [], onAddItem,
   });
 
   return (
-    <div className="space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto pb-16">
+    <div className="space-y-4 sm:space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto">
       {/* Top Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-2">

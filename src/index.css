@@ -33,6 +33,35 @@
   }
 }
 
+/* Respiro e toque no celular (29/12): alvo mínimo de 44px de altura em
+   botões, fonte de 16px em campos (evita o zoom automático do iOS ao
+   focar) e nada vazando na horizontal. Desktop não muda. */
+@media (max-width: 640px) {
+  button {
+    min-height: 44px;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+
+/* Fileira de abas/chips que rola na horizontal: esconde a barra e
+   esmaece a borda direita pra indicar que tem mais conteúdo. */
+.scroll-x-fade {
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+}
+.scroll-x-fade::-webkit-scrollbar {
+  display: none;
+}
+
 /* Custom scrollbar utility */
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;

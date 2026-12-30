@@ -29,10 +29,10 @@ interface Props {
   onDecideCorrection?: (request: PontoCorrectionRequest, approved: boolean) => Promise<void>;
 }
 
-const card = 'rounded-3xl border border-[#1b2030] bg-[#0e111a] p-5';
+const card = 'rounded-3xl border border-[#1b2030] bg-[#0e111a] p-4 sm:p-5';
 const input = 'w-full rounded-xl border border-[#243560] bg-[#0D1834] px-3 py-2 text-sm text-white outline-none focus:border-blue-500';
-const btnPrimary = 'rounded-2xl bg-gradient-to-r from-blue-500 to-blue-700 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50';
-const btnGhost = 'rounded-2xl border border-[#243560] px-4 py-2.5 text-sm font-bold text-blue-200 hover:bg-[#13244B]';
+const btnPrimary = 'min-h-11 w-full sm:w-auto rounded-2xl bg-gradient-to-r from-blue-500 to-blue-700 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50';
+const btnGhost = 'min-h-11 rounded-2xl border border-[#243560] px-4 py-2.5 text-sm font-bold text-blue-200 hover:bg-[#13244B]';
 
 function todayLocal(): string {
   const d = new Date();
@@ -108,7 +108,7 @@ export const PontoView: React.FC<Props> = ({
   ] as const;
 
   return (
-    <div className="space-y-5 p-4 sm:p-6 text-white">
+    <div className="space-y-4 sm:space-y-5 text-white">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-widest text-blue-300">AgencyOS</p>
@@ -122,7 +122,7 @@ export const PontoView: React.FC<Props> = ({
         </button>
       </header>
 
-      <nav className="flex gap-2 overflow-x-auto pb-1">
+      <nav className="scroll-x-fade flex gap-2 overflow-x-auto pb-1 pr-8" aria-label="Áreas do ponto">
         {tabs.map(([id, Icon, label]) => (
           <button key={id} onClick={() => setTab(id as typeof tab)}
             className={`flex shrink-0 items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-bold ${tab === id ? 'border-blue-500 bg-[#142C60] text-white' : 'border-[#1b2030] bg-[#0e111a] text-slate-400'}`}>
@@ -153,7 +153,7 @@ export const PontoView: React.FC<Props> = ({
             <div><p className="text-slate-400">Trabalhado</p><p className="font-black">{formatMinutes(todaySummary.workedMinutes)}</p></div>
             <div><p className="text-slate-400">Intervalo</p><p className="font-black">{formatMinutes(todaySummary.intervalMinutes)}</p></div>
             <div><p className="text-slate-400">Atraso</p><p className="font-black">{formatMinutes(todaySummary.lateMinutes)}</p></div>
-            <div><p className="text-slate-400">Situação</p><p className="font-black capitalize">{todaySummary.status.replace('-', ' ')}</p></div>
+            <div><p className="text-slate-400">Situação</p><p className="font-black capitalize">{myToday.length === 0 ? 'Sem batida hoje' : todaySummary.status.replace('-', ' ')}</p></div>
           </div>
           <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-slate-400">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-blue-300" />

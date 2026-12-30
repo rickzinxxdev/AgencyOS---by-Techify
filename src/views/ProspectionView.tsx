@@ -63,7 +63,7 @@ export const ProspectionView: React.FC<ProspectionViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#070707] text-white p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="rounded-3xl bg-[#070707] text-white p-4 sm:p-6 space-y-5 sm:space-y-6">
       {/* Top Banner / Breadcrumb */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
         <div className="flex items-center gap-3">

@@ -145,6 +145,10 @@ app.get('/api/health', (req, res) => {
     status: 'ok',
     hasGeminiKey: Boolean(process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY),
     hasGroqKey: Boolean(process.env.GROQ_API_KEY),
+    // Marcador de deploy: prova sem auth se o bundle com as rotas do
+    // Copilot (registerAgencyCopilotRoutes) é o que está no ar.
+    copilotRoutes: true,
+    empresaDocumento: true,
     time: new Date().toISOString(),
   });
 });

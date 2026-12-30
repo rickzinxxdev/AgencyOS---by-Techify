@@ -59,7 +59,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
         {onToggleSidebar && (
           <button
             onClick={onToggleSidebar}
-            className="md:hidden p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-900 border border-transparent hover:border-neutral-700 transition-all cursor-pointer shrink-0"
+            className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-900 border border-transparent hover:border-neutral-700 transition-all cursor-pointer shrink-0"
             aria-label="Abrir Menu Lateral"
           >
             <Menu className="w-5 h-5" />
@@ -88,14 +88,14 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('leadspay-master')}
-            className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-md ${
+            className={`min-h-11 px-3 py-1.5 rounded-xl font-black text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-md ${
               activeView === 'leadspay-master' || activeView === 'leadspay-companies'
-                ? 'bg-lime-400 text-black shadow-lime-400/20 font-extrabold'
-                : 'bg-neutral-900 hover:bg-neutral-800 text-lime-400 border border-lime-400/30'
+                ? 'bg-[#142C60] text-white shadow-blue-900/40 font-extrabold'
+                : 'bg-[#0D1834] hover:bg-[#142C60] text-blue-300 border border-[#243560]'
             }`}
             title="Acessar LeadsPay Master (Dashboard & Gestão de Empresas)"
           >
-            <Zap className={`w-3.5 h-3.5 ${activeView === 'leadspay-master' || activeView === 'leadspay-companies' ? 'fill-black text-black' : 'fill-lime-400 text-lime-400'}`} />
+            <Zap className={`w-3.5 h-3.5 ${activeView === 'leadspay-master' || activeView === 'leadspay-companies' ? 'fill-white text-white' : 'fill-blue-300 text-blue-300'}`} />
             <span className="hidden sm:inline">LeadsPay</span>
           </button>
         )}
@@ -105,7 +105,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
           <button
             type="button"
             onClick={onOpenPunchModal}
-            className="px-3 py-1.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+            className="inline-flex min-h-11 items-center px-3 py-1.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
             title="Bater Ponto Seguro com Biometria e GPS"
           >
             <Clock className="w-3.5 h-3.5 text-black shrink-0" />
@@ -127,13 +127,13 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
         <div className="relative">
           <button
             onClick={() => setShowNotifications(!showNotifications)}
-            className="p-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 hover:text-white transition-colors relative cursor-pointer"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 hover:text-white transition-colors relative cursor-pointer"
             title="Notificações"
             aria-label={`Notificações${chatNotifications.length > 0 ? `, ${chatNotifications.length} mensagem(ns) não lida(s) no chat` : ''}`}
           >
             <Bell className="w-4 h-4" />
             {chatNotifications.length > 0 ? (
-              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-lime-400 text-black text-[10px] font-black flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-blue-500 text-white text-[10px] font-black flex items-center justify-center">
                 {chatNotifications.length > 9 ? '9+' : chatNotifications.length}
               </span>
             ) : (
@@ -143,14 +143,15 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
 
           {/* Notifications Dropdown Popup */}
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-88 bg-neutral-950 border border-neutral-800 rounded-2xl shadow-2xl p-4 z-50 text-xs text-neutral-300 animate-in fade-in slide-in-from-top-2">
+            <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] sm:w-88 bg-neutral-950 border border-neutral-800 rounded-2xl shadow-2xl p-4 z-50 text-xs text-neutral-300 animate-in fade-in slide-in-from-top-2">
               <div className="flex items-center justify-between border-b border-neutral-800 pb-2 mb-3">
                 <span className="font-bold text-white text-xs flex items-center gap-1.5">
                   <Bell className="w-4 h-4 text-white" /> Notificações
                 </span>
                 <button
                   onClick={() => setShowNotifications(false)}
-                  className="text-neutral-400 hover:text-white cursor-pointer"
+                  aria-label="Fechar notificações"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-neutral-400 hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -170,7 +171,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
                           setShowNotifications(false);
                           onOpenChatNotification?.(item);
                         }}
-                        className="w-full p-3 rounded-xl bg-neutral-900 border border-lime-400/30 hover:border-lime-400/60 text-left space-y-1 cursor-pointer transition-colors"
+                        className="w-full p-3 rounded-xl bg-neutral-900 border border-[#243560] hover:border-blue-500/60 text-left space-y-1 cursor-pointer transition-colors"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-bold text-white text-xs leading-snug truncate">{item.senderName}</span>
@@ -181,7 +182,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
                         <p className="text-[11px] text-neutral-400 leading-relaxed line-clamp-2">
                           {item.text}
                         </p>
-                        <span className="text-[10px] font-bold text-lime-400">Abrir conversa →</span>
+                        <span className="text-[10px] font-bold text-blue-300">Abrir conversa →</span>
                       </button>
                     ))}
                   </div>
@@ -216,9 +217,9 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
         </div>
 
         {/* Live status badge */}
-        <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-200">
-          <span className="w-2 h-2 rounded-full bg-white shrink-0" />
-          <span className="text-[11px] font-bold hidden sm:inline">Área da agência</span>
+        <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-200">
+          <span className="w-2 h-2 rounded-full bg-blue-400 shrink-0" />
+          <span className="text-[11px] font-bold">Área da agência</span>
         </div>
       </div>
     </header>

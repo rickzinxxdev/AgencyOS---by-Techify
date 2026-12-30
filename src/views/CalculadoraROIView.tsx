@@ -16,7 +16,7 @@ export const CalculadoraROIView: React.FC = () => {
   const ltvCacRatio = estimatedCac > 0 ? (projectedLtv / estimatedCac).toFixed(1) : '0';
 
   return (
-    <div className="space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto pb-16">
+    <div className="space-y-4 sm:space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto">
       {/* Top Banner */}
       <div className="p-6 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-2">
         <div className="flex items-center gap-2 text-neutral-300 font-bold text-xs">

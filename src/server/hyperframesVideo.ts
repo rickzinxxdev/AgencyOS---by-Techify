@@ -96,7 +96,7 @@ async function createStoryboard(brief:string,aspect:Aspect,duration:number){
     messages:[{role:'user',content:prompt}],max_tokens:1250})});
   if(r.ok){const d:any=await r.json();content=d.choices?.[0]?.message?.content||'';}
  }
- if(!content)throw new CopilotError(503,'A geração de vídeo está indisponível. Verifique Gemini e Groq.');
+ if(!content)throw new CopilotError(503,'A geração de vídeo está indisponível agora. Tente de novo em instantes.');
  try{const parsed=JSON.parse(content);return {title:clean(parsed.title,75)||brief.slice(0,65),
   scenes:validateScenes(parsed.scenes)};}
  catch{throw new CopilotError(502,'A IA não retornou um roteiro válido. Tente gerar novamente.');}

@@ -47,7 +47,8 @@ import { TrialPaywallOverlay } from './components/TrialPaywallOverlay';
 import { EmailVerificationGuard } from './components/EmailVerificationGuard';
 import { LockedModuleView } from './components/LockedModuleView';
 import { TrialCountdownBanner } from './components/TrialCountdownBanner';
-import { hasModuleAccess, isUserMasterAdmin, ALL_OPERATIONAL_MODULE_IDS, ALL_MODULE_IDS } from './lib/permissions';
+import { hasModuleAccess, isUserMasterAdmin, ALL_OPERATIONAL_MODULE_IDS, ALL_MODULE_IDS, ALL_SYSTEM_MODULES } from './lib/permissions';
+import { ArrowLeft } from 'lucide-react';
 
 // Views
 import { LandingView } from './views/LandingView';
@@ -116,6 +117,7 @@ const VIEW_COLLECTIONS: Partial<Record<ViewType, string[]>> = {
 // "Tela não encontrada" em vez de um main vazio.
 const KNOWN_APP_VIEWS: string[] = [
   'dashboard',
+  'empresas',
   'kpis',
   'fluxo-caixa',
   'maps-scraper',
@@ -142,6 +144,13 @@ const KNOWN_APP_VIEWS: string[] = [
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Histórico de telas internas para o botão Voltar voltar de verdade
+  // (tela anterior), não só para o dashboard.
+  const [navHistory, setNavHistory] = useState<ViewType[]>([]);
+  const activeViewRef = useRef<ViewType>(state.activeView);
+  useEffect(() => {
+    activeViewRef.current = state.activeView;
+  }, [state.activeView]);
   const [showDocsModal, setShowDocsModal] = useState(false);
 
   // Firebase Auth & Realtime Firestore State
@@ -420,8 +429,28 @@ export default function App() {
       return;
     }
     const targetView = (view as string) === 'studio-agency' ? 'designer' : view;
+    const current = activeViewRef.current;
+    if (targetView === 'landing') {
+      setNavHistory([]);
+    } else if (
+      current !== targetView &&
+      current !== 'landing' &&
+      current !== 'trial-signup'
+    ) {
+      setNavHistory((hist) => [...hist.slice(-19), current]);
+    }
     setState((prev) => ({ ...prev, activeView: targetView }));
   };
+
+  const goBack = () => {
+    const previous = navHistory[navHistory.length - 1];
+    setNavHistory((hist) => hist.slice(0, -1));
+    setState((prev) => ({ ...prev, activeView: previous || 'dashboard' }));
+  };
+  const previousView = navHistory[navHistory.length - 1];
+  const previousViewName =
+    ALL_SYSTEM_MODULES.find((m) => m.id === previousView)?.name ||
+    (previousView === 'empresas' ? 'Empresas' : 'Visão geral');
   // Estado persistido pode trazer 'technical-docs' ou 'studio-agency'
   // sem passar pelo setView: resolve aqui em vez de cair no main vazio.
   useEffect(() => {
@@ -1672,7 +1701,7 @@ export default function App() {
 
   // Render Internal App Workspace
   return (
-    <div className="h-screen bg-[#06070a] text-gray-100 flex flex-col font-sans overflow-hidden selection:bg-[#22c55e] selection:text-black">
+    <div className="h-dvh bg-[#06070a] text-gray-100 flex flex-col font-sans overflow-hidden selection:bg-blue-600 selection:text-white">
       {/* Top Header */}
       <HeaderNav
         agencyName={effectiveProfile.agencyName || state.organization.agencyName}
@@ -1713,13 +1742,14 @@ export default function App() {
         />
 
         {/* Main Content View Area */}
-        <main className="flex-1 h-full min-h-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full overflow-y-auto">
+        <main className="flex-1 h-full min-h-0 px-4 pt-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 max-w-7xl mx-auto w-full overflow-y-auto">
           {/* Trial Countdown Banner (14 Dias Grátis) */}
           {!isMasterUser &&
             !userProfile?.subscription?.isMasterAccount &&
             (userProfile?.subscription?.trialEndsAt || (userProfile as any)?.trialEndsAt) && (
               <div className="mb-4">
                 <TrialCountdownBanner
+                  onUpgrade={() => setShowUpgradeModal(true)}
                   trialEndsAt={
                     userProfile?.subscription?.trialEndsAt ||
                     (typeof (userProfile as any)?.trialEndsAt === 'number'
@@ -1730,6 +1760,21 @@ export default function App() {
                 />
               </div>
             )}
+
+          {state.activeView !== 'dashboard' && (
+            <button
+              type="button"
+              onClick={goBack}
+              aria-label={`Voltar para ${previousViewName}`}
+              className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#243560] bg-[#0D1834] px-4 py-2.5 text-sm font-bold text-blue-100 transition-colors hover:bg-[#142C60] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Voltar
+              <span className="hidden font-medium text-blue-300/80 min-[420px]:inline">
+                · {previousViewName}
+              </span>
+            </button>
+          )}
 
           {isCurrentViewLocked ? (
             <LockedModuleView
@@ -1903,7 +1948,7 @@ export default function App() {
 
               {state.activeView === 'calculadora-roi' && <CalculadoraROIView />}
 
-              {state.activeView === 'ia-consultora' && <IAConsultoraView />}
+              {state.activeView === 'ia-consultora' && <IAConsultoraView onNavigate={setView} />}
 
               {state.activeView === 'designer' && (
                 <DesignerHubView
@@ -2033,8 +2078,11 @@ export default function App() {
         </main>
       </div>
 
-      {/* Floating AI Assistant Widget */}
-      <AIAssistantWidget />
+      {/* Floating AI Assistant Widget — some na Consultora e no chat,
+          onde cobria o campo de escrever no celular. */}
+      {state.activeView !== 'ia-consultora' && state.activeView !== 'chat' && (
+        <AIAssistantWidget onOpen={() => setView('ia-consultora')} />
+      )}
 
       {/* Secure Time Clock Modal (Bater Ponto Seguro) */}
       <SecureTimeClockModal

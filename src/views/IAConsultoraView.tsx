@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import {
- ArrowUp, CheckCircle2, Copy, ExternalLink, Loader2, Mail, Menu,
+ ArrowUp, Bot, CheckCircle2, Copy, ExternalLink, Loader2, Mail, Menu,
  MessageSquare, Mic2, PanelLeftClose, Plus, Send, ShieldCheck, Sparkles,
  SquarePen, StopCircle, Trash2, Users, Wallet, X, ListTodo, Layers3
 } from 'lucide-react';
@@ -8,7 +8,9 @@ import { auth } from '../lib/firebase';
 import type { ViewType } from '../types';
 type Role='user'|'assistant';
 type Message={role:Role;content:string;createdAt?:string};
-type Thread={id:string;title:string;updatedAt:string};
+type Engine='standard'|'hermes';
+type EngineSettings={hermes:{configured:boolean;available:boolean;reason:string}};
+type Thread={id:string;title:string;updatedAt:string;engine?:Engine};
 type Area='overview'|'sales'|'finance'|'operations'|'marketing'|'team';
 type Context={agencyName:string;focus:Area;observedAt:string;recordsAreSamples:boolean;
  sections:Record<string,{visible:number;limited:boolean;records:unknown[]}>};
@@ -141,6 +143,8 @@ export const IAConsultoraView:React.FC<{onNavigate?:(view:ViewType)=>void}>=({on
  const [contextOpen,setContextOpen]=useState(false);
  const [error,setError]=useState('');
  const [notice,setNotice]=useState('');
+ const [engine,setEngine]=useState<Engine>('standard');
+ const [engineSettings,setEngineSettings]=useState<EngineSettings|null>(null);
  const [taskOpen,setTaskOpen]=useState(false);
  const [taskTitle,setTaskTitle]=useState('');
  const [taskDescription,setTaskDescription]=useState('');
@@ -182,6 +186,12 @@ export const IAConsultoraView:React.FC<{onNavigate?:(view:ViewType)=>void}>=({on
  useEffect(()=>{void refreshThreads();void refreshGmail();void refreshTokenBalance();},[refreshThreads,refreshGmail,refreshTokenBalance]);
  useEffect(()=>{
   let cancelled=false;
+  void api('engines').then(d=>{if(!cancelled)setEngineSettings(d);})
+   .catch(()=>{if(!cancelled)setEngineSettings(null);});
+  return()=>{cancelled=true;};
+ },[api]);
+ useEffect(()=>{
+  let cancelled=false;
   void api('context?focus='+focus).then(d=>{if(!cancelled)setContext(d.snapshot);}).catch(e=>{
    if(!cancelled){setContext(null);setError(e.message);}
   });
@@ -219,11 +229,19 @@ export const IAConsultoraView:React.FC<{onNavigate?:(view:ViewType)=>void}>=({on
   try{
    const d=await api('threads/'+id);
    setThreadId(id);
+   setEngine(d.engine==='hermes'?'hermes':'standard');
    setMessages(Array.isArray(d.messages)?d.messages:[]);
   }catch(e:any){setError(e.message);}
   finally{setLoadingHistory(false);}
  };
  const newThread=()=>{setThreadId(null);setMessages([]);setInput('');setError('');};
+ const switchEngine=(next:Engine)=>{
+  if(next===engine)return;
+  if(next==='hermes'&&!engineSettings?.hermes.available)return;
+  if(messages.length>0&&!window.confirm('Trocar o motor inicia uma nova conversa. Deseja continuar?'))return;
+  newThread();
+  setEngine(next);
+ };
  const deleteThread=async(id:string)=>{
   if(!window.confirm('Excluir esta conversa do seu histórico?'))return;
   await run(async()=>{await api('threads/'+id,{method:'DELETE'});if(threadId===id)newThread();await refreshThreads();});
@@ -277,7 +295,7 @@ export const IAConsultoraView:React.FC<{onNavigate?:(view:ViewType)=>void}>=({on
   finally{setLoading(false);}
  };
  const clearMail=()=>{setMailOpen(false);setSendRequestId('');};
- return <div className="h-[calc(100dvh-118px)] min-h-[520px] max-h-[1100px] flex rounded-[22px] border border-[#263A5F] bg-[#080F20] overflow-hidden text-slate-100 shadow-2xl">
+ return <div className="h-[calc(100dvh-188px)] sm:h-[calc(100dvh-172px)] lg:h-[calc(100dvh-164px)] min-h-[480px] max-h-[1100px] flex rounded-[22px] border border-[#263A5F] bg-[#080F20] overflow-hidden text-slate-100 shadow-2xl">
   <WillMascotStyles/>
   {sidebar&&<aside className="w-[235px] shrink-0 hidden md:flex flex-col bg-[#0C1730] border-r border-[#273955] min-h-0">
    <div className="p-3 border-b border-[#263956]">
@@ -309,11 +327,20 @@ export const IAConsultoraView:React.FC<{onNavigate?:(view:ViewType)=>void}>=({on
      </button>
      <WillMascot state={loading?'thinking':'idle'} size="sm"/>
      <div className="min-w-0">
-      <h2 className="font-bold text-white text-sm">Will</h2>
-      <p className="text-[10px] text-slate-400 truncate">Consultor da sua agência</p>
+      <h2 className="font-bold text-white text-sm">Will — Consultora AgencyOS</h2>
+      <p className="text-[10px] text-slate-400 truncate">Dados da sua agência • {engine==='hermes'?'Hermes Agent':'Will'}</p>
      </div>
     </div>
     <div className="flex items-center flex-wrap gap-1.5">
+     <label className="text-[11px] relative flex gap-2 items-center border border-[#2F4A74] bg-[#132545] rounded-lg px-2.5 py-2" title={engineSettings?.hermes.reason||'Selecione o motor de IA'}>
+      <Bot className="w-3.5 h-3.5 text-blue-300" />
+      <span className="sr-only">Motor de IA</span>
+      <select aria-label="Motor de IA" value={engine} onChange={e=>switchEngine(e.target.value as Engine)}
+       className="bg-transparent outline-none text-blue-100 text-[11px] font-semibold cursor-pointer max-w-[152px]">
+       <option value="standard" className="bg-[#101D33]">Will</option>
+       <option value="hermes" disabled={!engineSettings?.hermes.available} className="bg-[#101D33]">Hermes Agent{!engineSettings?.hermes.available?' (pendente)':''}</option>
+      </select>
+     </label>
      <button onClick={()=>setContextOpen(v=>!v)} className="px-3 py-2 rounded-lg bg-[#142849] text-blue-200 text-[11px] border border-[#2A4770] flex items-center gap-1.5">
       <Layers3 className="w-3.5 h-3.5"/>Contexto {contextOpen?'−':'+'}</button>
      {onNavigate&&<button title="Abrir a aba correspondente no AgencyOS" onClick={()=>onNavigate(destination[focus])}
@@ -331,7 +358,7 @@ export const IAConsultoraView:React.FC<{onNavigate?:(view:ViewType)=>void}>=({on
     <span>Tokens do Will neste mês: <strong className="text-slate-200">{tokenBalance.used.toLocaleString('pt-BR')}</strong> de {tokenBalance.limit.toLocaleString('pt-BR')} usados · renova em {formatResetDate(tokenBalance.resetsAt)}</span>
    </div>}
    {(error||notice)&&<div className={'mx-3 sm:mx-6 mt-3 p-3 rounded-xl text-xs border shrink-0 '+(error?'border-rose-500/40 bg-rose-950/30 text-rose-200':'border-emerald-500/30 bg-emerald-950/20 text-emerald-200')}>
-    <div className="flex justify-between gap-2"><span>{error||notice}</span><button onClick={()=>{setError('');setNotice('');}} aria-label="Fechar"><X className="w-4 h-4"/></button></div>
+    <div className="flex justify-between gap-2"><span>{error||notice}</span><button onClick={()=>{setError('');setNotice('');}} aria-label="Fechar" className="-my-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg"><X className="w-4 h-4"/></button></div>
    </div>}
    {contextOpen&&<div className="mx-3 sm:mx-5 mt-3 p-3 rounded-xl bg-[#0E203E] border border-[#2C4670] max-h-44 overflow-y-auto shrink-0">
     <div className="flex flex-wrap gap-2 items-center justify-between mb-2">
@@ -379,7 +406,7 @@ export const IAConsultoraView:React.FC<{onNavigate?:(view:ViewType)=>void}>=({on
    </div>
    <footer className="shrink-0 border-t border-[#243756] bg-[#0B152B] px-3 sm:px-6 py-3">
     <div className="max-w-[820px] mx-auto">
-     <div className="flex gap-2 mb-2 overflow-x-auto">
+     <div className="scroll-x-fade flex gap-2 mb-2 overflow-x-auto pr-8">
       {focusOptions.map(o=><button key={o.id} onClick={()=>setFocus(o.id)} className={'whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] border '+(focus===o.id?'bg-blue-600/25 border-blue-400/40 text-blue-200':'border-[#31445F] text-slate-400 hover:text-white')}>{o.label}</button>)}
      </div>
      <div className="rounded-[18px] border border-[#354D73] bg-[#111D34] flex items-end gap-2 p-2 focus-within:border-blue-500">

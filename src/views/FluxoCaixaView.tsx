@@ -56,40 +56,40 @@ export const FluxoCaixaView: React.FC<FluxoCaixaViewProps> = ({
   });
 
   return (
-    <div className="space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto pb-16">
+    <div className="space-y-4 sm:space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto">
       {/* Top 3 Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
         {/* Entradas */}
-        <div className="p-5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-2">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-2">
           <div className="flex items-center justify-between text-xs font-bold text-neutral-400">
             <span>TOTAL ENTRADAS</span>
             <ArrowDownRight className="w-4 h-4 text-white" />
           </div>
-          <div className="text-3xl font-black text-white">
+          <div className="text-2xl sm:text-3xl font-black text-white break-words">
             R$ {totalEntradas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
           </div>
           <p className="text-[10px] text-neutral-500">Receitas brutas registradas</p>
         </div>
 
         {/* Saídas */}
-        <div className="p-5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-2">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-2">
           <div className="flex items-center justify-between text-xs font-bold text-neutral-400">
             <span>TOTAL SAÍDAS</span>
             <ArrowUpRight className="w-4 h-4 text-neutral-400" />
           </div>
-          <div className="text-3xl font-black text-neutral-300">
+          <div className="text-2xl sm:text-3xl font-black text-neutral-300 break-words">
             R$ {totalSaidas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
           </div>
           <p className="text-[10px] text-neutral-500">Despesas operacionais e custos</p>
         </div>
 
         {/* Saldo */}
-        <div className="p-5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-2">
+        <div className="col-span-2 sm:col-span-1 p-4 sm:p-5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-2">
           <div className="flex items-center justify-between text-xs font-bold text-neutral-400">
             <span>SALDO ATUAL</span>
             <DollarSign className="w-4 h-4 text-white" />
           </div>
-          <div className="text-3xl font-black text-white">
+          <div className="text-2xl sm:text-3xl font-black text-white break-words">
             R$ {saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
           </div>
           <p className="text-[10px] text-neutral-500">Saldo em caixa</p>
@@ -97,7 +97,7 @@ export const FluxoCaixaView: React.FC<FluxoCaixaViewProps> = ({
       </div>
 
       {/* Register New Transaction Form */}
-      <div className="p-5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-4">
         <h3 className="font-bold text-white text-base flex items-center gap-2">
           <Plus className="w-4 h-4 text-white" /> Registrar Nova Transação
         </h3>
@@ -108,7 +108,7 @@ export const FluxoCaixaView: React.FC<FluxoCaixaViewProps> = ({
             <select
               value={type}
               onChange={(e) => setType(e.target.value as any)}
-              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-white font-bold"
+              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2.5 text-white font-bold"
             >
               <option value="Entrada">● Entrada</option>
               <option value="Saída">○ Saída</option>
@@ -120,7 +120,7 @@ export const FluxoCaixaView: React.FC<FluxoCaixaViewProps> = ({
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-white"
+              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2.5 text-white"
             >
               <option value="Receita Recorrente">Receita Recorrente</option>
               <option value="Serviço Pontual">Serviço Pontual</option>
@@ -140,7 +140,7 @@ export const FluxoCaixaView: React.FC<FluxoCaixaViewProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ex: Mensalidade Cliente Alpha"
-              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-white"
+              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2.5 text-white placeholder-neutral-500 focus:outline-none focus:border-white"
             />
           </div>
 
@@ -153,7 +153,7 @@ export const FluxoCaixaView: React.FC<FluxoCaixaViewProps> = ({
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="2500.00"
-              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-white"
+              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2.5 text-white placeholder-neutral-500 focus:outline-none focus:border-white"
             />
           </div>
 
@@ -164,14 +164,14 @@ export const FluxoCaixaView: React.FC<FluxoCaixaViewProps> = ({
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-white"
+              className="w-full bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2.5 text-white placeholder-neutral-500 focus:outline-none focus:border-white"
             />
           </div>
 
           <div className="sm:col-span-2 lg:col-span-6 flex justify-end">
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-xs shadow-md transition-all cursor-pointer"
+              className="min-h-11 w-full sm:w-auto px-6 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-sm sm:text-xs shadow-md transition-all cursor-pointer"
             >
               + Registrar Transação
             </button>
@@ -180,7 +180,7 @@ export const FluxoCaixaView: React.FC<FluxoCaixaViewProps> = ({
       </div>
 
       {/* Transactions History */}
-      <div className="p-5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <h3 className="font-bold text-white text-base">Histórico de Transações</h3>
 
@@ -192,14 +192,14 @@ export const FluxoCaixaView: React.FC<FluxoCaixaViewProps> = ({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Buscar..."
-                className="w-full pl-9 pr-3 py-1.5 bg-neutral-900 border border-neutral-700 rounded-xl text-xs text-white placeholder-neutral-500"
+                className="w-full pl-9 pr-3 py-2.5 bg-neutral-900 border border-neutral-700 rounded-xl text-xs text-white placeholder-neutral-500"
               />
             </div>
 
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as any)}
-              className="bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-1.5 text-xs text-white"
+              className="min-h-11 bg-neutral-900 border border-neutral-700 rounded-xl px-3 py-2.5 text-xs text-white"
             >
               <option value="Todos">Todos</option>
               <option value="Entrada">Entradas</option>
@@ -219,8 +219,8 @@ export const FluxoCaixaView: React.FC<FluxoCaixaViewProps> = ({
                 <tr>
                   <th className="p-3 rounded-l-lg">Tipo</th>
                   <th className="p-3">Descrição</th>
-                  <th className="p-3">Categoria</th>
-                  <th className="p-3">Data</th>
+                  <th className="p-3 hidden md:table-cell">Categoria</th>
+                  <th className="p-3 hidden sm:table-cell">Data</th>
                   <th className="p-3">Valor</th>
                   <th className="p-3 text-right rounded-r-lg">Ação</th>
                 </tr>
@@ -239,9 +239,9 @@ export const FluxoCaixaView: React.FC<FluxoCaixaViewProps> = ({
                         {t.type}
                       </span>
                     </td>
-                    <td className="p-3 font-bold text-white">{t.description}</td>
-                    <td className="p-3 text-neutral-400">{t.category}</td>
-                    <td className="p-3 text-neutral-400">{t.date}</td>
+                    <td className="p-3 font-bold text-white break-words">{t.description}</td>
+                    <td className="p-3 text-neutral-400 hidden md:table-cell">{t.category}</td>
+                    <td className="p-3 text-neutral-400 hidden sm:table-cell">{t.date}</td>
                     <td
                       className={`p-3 font-bold ${
                         t.type === 'Entrada' ? 'text-white' : 'text-neutral-300'
@@ -253,8 +253,9 @@ export const FluxoCaixaView: React.FC<FluxoCaixaViewProps> = ({
                     <td className="p-3 text-right">
                       <button
                         onClick={() => onDeleteTransaction && onDeleteTransaction(t.id)}
-                        className="p-1.5 text-neutral-500 hover:text-white hover:bg-neutral-800 rounded transition-colors cursor-pointer"
+                        className="inline-flex h-11 w-11 items-center justify-center text-neutral-500 hover:text-white hover:bg-neutral-800 rounded-lg transition-colors cursor-pointer"
                         title="Excluir transação"
+                        aria-label={`Excluir transação ${t.description}`}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

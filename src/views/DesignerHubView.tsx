@@ -207,7 +207,7 @@ export const DesignerHubView: React.FC<DesignerHubViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="space-y-4 sm:space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-neutral-900 border border-white text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3">

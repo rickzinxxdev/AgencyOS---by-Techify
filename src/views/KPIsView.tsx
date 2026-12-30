@@ -100,7 +100,7 @@ export const KPIsView: React.FC<KPIsViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto pb-16">
+    <div className="space-y-4 sm:space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto">
       {/* Top Header Controls */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#0e0e0e] border border-neutral-800">
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-900 border border-neutral-700 text-xs font-bold text-white">

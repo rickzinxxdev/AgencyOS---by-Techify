@@ -16,7 +16,7 @@ export const TechnicalDocsModal: React.FC<TechnicalDocsModalProps> = ({ isOpen =
 # 📘 MANUAL TÉCNICO & DOCUMENTAÇÃO COMPLETA — AGENCYOS BY TECHIFY
 
 ## 1. Visão Geral da Solução
-O AgencyOS é uma plataforma SaaS completa de gestão para agências de tráfego, marketing e desenvolvimento. Integrando controle de KPIs (MRR, ARR, LTV, CAC, Churn), fluxo de caixa, prospecção e extração de leads do Google Maps, gerenciador de anúncios, gestão de projetos em Kanban, gerador de mídia social com IA e consultoria de negócios alimentada pela API do Gemini.
+O AgencyOS é uma plataforma SaaS completa de gestão para agências de tráfego, marketing e desenvolvimento. Integrando controle de KPIs (MRR, ARR, LTV, CAC, Churn), fluxo de caixa, prospecção e extração de leads do Google Maps, gerenciador de anúncios, gestão de projetos em Kanban, gerador de mídia social com IA e consultoria de negócios com o Will, a IA da AgencyOS.
 
 ---
 
@@ -27,17 +27,17 @@ O AgencyOS é uma plataforma SaaS completa de gestão para agências de tráfego
 - Animações: Motion (Framer Motion API).
 - Ícones: Lucide React icons.
 - Servidor Backend: Node.js com Express v4 + esbuild.
-- Motor de IA: @google/genai SDK no servidor usando o modelo gemini-3.6-flash.
+- Motor de IA: Will, a IA da AgencyOS, rodando no servidor.
 
 ### Etapa 2: Arquitetura Full-Stack com Express + Vite
 1. O backend Express (\`server.ts\`) escuta na porta 3000 em \`0.0.0.0\`.
 2. Em ambiente de desenvolvimento, o Vite é acoplado como middleware (\`createViteServer\`), garantindo recarregamento rápido.
 3. Em produção, a aplicação é empacotada via \`esbuild server.ts --bundle --platform=node --format=cjs --outfile=dist/server.cjs\` e os arquivos estáticos do cliente são servidos via \`dist/index.html\`.
 
-### Etapa 3: Integração Segura da IA (Gemini API)
-1. **Chave API de Servidor**: A chave \`GEMINI_API_KEY\` fica restrita às rotas de backend do Express (\`/api/ai/*\`), nunca exposta no navegador.
+### Etapa 3: Integração Segura da IA (Will)
+1. **Chave API de Servidor**: A chave da IA fica restrita às rotas de backend do Express (\`/api/ai/*\`), nunca exposta no navegador.
 2. **Rota do Consultor (\`/api/ai/consultant\`)**:
-   - Envia o contexto das métricas do usuário (KPIs, Saldo, Leads, Campanhas) ao modelo \`gemini-3.6-flash\` junto da pergunta do usuário.
+   - Envia o contexto das métricas do usuário (KPIs, Saldo, Leads, Campanhas) ao Will junto da pergunta do usuário.
 3. **Rota do Gerador de Mídia Social (\`/api/ai/social-caption\`)**:
    - Gera legendas persuasivas e blocos estratégicos de hashtags formatados para Instagram/WhatsApp.
 4. **Rota do Maps Scraper (\`/api/ai/lead-scraper\`)**:
@@ -139,7 +139,7 @@ O AgencyOS é uma plataforma SaaS completa de gestão para agências de tráfego
                 : 'border-transparent hover:text-white'
             }`}
           >
-            <Cpu className="w-4 h-4" /> Integração de IA (Gemini)
+            <Cpu className="w-4 h-4" /> Integração de IA (Will)
           </button>
         </div>
 
@@ -171,7 +171,7 @@ O AgencyOS é uma plataforma SaaS completa de gestão para agências de tráfego
                 </div>
                 <div className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800">
                   <span className="font-bold text-white block mb-1">IA Consultora Integrada</span>
-                  Agente inteligente alimentado pelo Gemini 3.6 Flash que lê dados de faturamento da
+                  Agente inteligente do Will que lê dados de faturamento da
                   agência e sugere planos de ação para escalar receitas.
                 </div>
                 <div className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800">
@@ -253,7 +253,7 @@ O AgencyOS é uma plataforma SaaS completa de gestão para agências de tráfego
               <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-300 space-y-1">
                 <div>[Navegador Client] ─── Requests ───► [Express Server :3000]</div>
                 <div> &nbsp; &nbsp;│ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; │</div>
-                <div> [LocalStorage] &lt;── State Sync ─── [Gemini API @google/genai]</div>
+                <div> [LocalStorage] &lt;── State Sync ─── [Will — IA da AgencyOS]</div>
               </div>
             </div>
           )}
@@ -261,23 +261,23 @@ O AgencyOS é uma plataforma SaaS completa de gestão para agências de tráfego
           {activeTab === 'ia' && (
             <div className="space-y-4 text-xs">
               <h3 className="text-base font-bold text-white mb-2">
-                Como Funciona a Integração com Gemini API
+                Como Funciona a Integração com o Will
               </h3>
               <p className="text-neutral-400 leading-relaxed">
                 Utilizamos o SDK <code className="text-white">@google/genai</code> no servidor com
-                o modelo <code className="text-white">gemini-3.6-flash</code>. Para garantir respostas
+                o <code className="text-white">Will</code>. Para garantir respostas
                 precisas da IA Consultora, injetamos um prompt de sistema contendo a estrutura de
                 dados do usuário em tempo real.
               </p>
 
               <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-300 overflow-x-auto">
                 <pre>{`const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
+  apiKey: process.env.IA_API_KEY,
   httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
 });
 
 const response = await ai.models.generateContent({
-  model: 'gemini-3.6-flash',
+  model: 'will',
   contents: [ ... ]
 });`}</pre>
               </div>

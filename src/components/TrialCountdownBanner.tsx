@@ -4,9 +4,10 @@ import { Clock, Lock } from 'lucide-react';
 interface Props {
   trialEndsAt: string;
   onExpire?: () => void;
+  onUpgrade?: () => void;
 }
 
-export function TrialCountdownBanner({ trialEndsAt, onExpire }: Props) {
+export function TrialCountdownBanner({ trialEndsAt, onExpire, onUpgrade }: Props) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: false });
 
   useEffect(() => {
@@ -34,12 +35,12 @@ export function TrialCountdownBanner({ trialEndsAt, onExpire }: Props) {
 
   if (timeLeft.isExpired) {
     return (
-      <div className="bg-red-500/10 border border-red-500/30 p-4 rounded-xl flex items-center justify-between text-red-400">
+      <div className="bg-red-500/10 border border-red-500/30 p-4 rounded-xl flex flex-wrap items-center justify-between gap-3 text-red-400">
         <div className="flex items-center gap-2">
           <Lock className="w-5 h-5 text-red-500" />
           <span className="font-semibold text-sm">Seu período de teste de 14 dias expirou.</span>
         </div>
-        <button className="bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-red-500 transition cursor-pointer">
+        <button type="button" onClick={onUpgrade} className="min-h-11 shrink-0 bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-red-500 transition cursor-pointer">
           Assinar um Plano Agora
         </button>
       </div>
@@ -47,22 +48,22 @@ export function TrialCountdownBanner({ trialEndsAt, onExpire }: Props) {
   }
 
   return (
-    <div className="bg-emerald-500/10 border border-emerald-500/20 p-3 rounded-xl flex items-center justify-between text-emerald-400">
+    <div className="bg-[#0D1834] border border-[#243560] p-3 rounded-xl flex flex-wrap items-center justify-between gap-2 text-blue-200">
       <div className="flex items-center gap-2 text-sm font-medium">
-        <Clock className="w-4 h-4 text-emerald-400 animate-pulse" />
+        <Clock className="w-4 h-4 text-blue-400 animate-pulse" />
         <span>Período de Teste Grátis Ativo (14 Dias):</span>
       </div>
       <div className="flex gap-2 text-xs font-bold text-white">
-        <span className="bg-emerald-950/60 px-2.5 py-1 rounded border border-emerald-500/30">
+        <span className="bg-[#142C60] px-2.5 py-1 rounded border border-[#243560]">
           {timeLeft.days}d
         </span>
-        <span className="bg-emerald-950/60 px-2.5 py-1 rounded border border-emerald-500/30">
+        <span className="bg-[#142C60] px-2.5 py-1 rounded border border-[#243560]">
           {timeLeft.hours}h
         </span>
-        <span className="bg-emerald-950/60 px-2.5 py-1 rounded border border-emerald-500/30">
+        <span className="bg-[#142C60] px-2.5 py-1 rounded border border-[#243560]">
           {timeLeft.minutes}m
         </span>
-        <span className="bg-emerald-950/60 px-2.5 py-1 rounded border border-emerald-500/30 text-emerald-400">
+        <span className="bg-[#142C60] px-2.5 py-1 rounded border border-[#243560] text-emerald-400">
           {timeLeft.seconds}s
         </span>
       </div>

@@ -133,7 +133,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
     },
     {
       id: 'ia',
-      title: 'IA Consultora Copilot',
+      title: 'Will, a IA Consultora',
       icon: Bot,
       headline: 'Inteligência artificial conectada aos números da sua agência',
       description: 'Receba diagnósticos precisos sobre onde cortar custos, como melhorar a precificação de contratos e quais serviços ofertar para aumentar seu LTV.',
@@ -424,7 +424,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <span className="font-bold text-white flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-white" /> Indicadores Operacionais
               </span>
-              <span className="text-[11px] text-neutral-400 font-mono">Status: Em Tempo Real</span>
+              <span className="text-[11px] text-neutral-400 font-mono">Prévia do painel</span>
             </div>
 
             <div className="grid grid-cols-2 gap-3">

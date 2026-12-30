@@ -223,7 +223,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   );
 
   return (
-    <div className="space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto pb-16">
+    <div className="space-y-4 sm:space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto">
       {/* Top Banner / Integration Bar */}
       <div className="p-5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 space-y-4 shadow-sm">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

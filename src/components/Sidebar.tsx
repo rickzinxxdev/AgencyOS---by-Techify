@@ -191,7 +191,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         onClick={() => handleNav(item.id)}
         aria-current={selected ? 'page' : undefined}
         title={item.description || item.label}
-        className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${selected
+        className={`w-full flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${selected
           ? 'bg-[#142C60] text-white font-semibold shadow-sm ring-1 ring-blue-500/30'
           : 'text-slate-400 hover:text-white hover:bg-[#13244B]'}`}
       >
@@ -232,7 +232,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Fechar menu"
-              className="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-[#13244B]"
+              className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-[#13244B]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -250,7 +250,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               onKeyDown={(event) => { if (event.key === 'Escape') setSearchQuery(''); }}
-              className="w-full min-w-0 bg-transparent py-2.5 text-xs text-white placeholder-slate-500 outline-none"
+              className="w-full min-w-0 bg-transparent py-3 text-sm text-white placeholder-slate-500 outline-none"
             />
           </div>
         </div>
@@ -285,7 +285,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       aria-expanded={isExpanded}
                       aria-controls={`agencyos-group-${group.id}`}
                       onClick={() => setExpandedGroup(isExpanded ? null : group.id)}
-                      className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${containsActive
+                      className={`w-full flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${containsActive
                         ? 'bg-[#101D3B] text-slate-100'
                         : 'text-slate-400 hover:text-white hover:bg-[#101D3B]'}`}
                     >
@@ -310,7 +310,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={() => handleNav('profile')}
             title="Abrir meu perfil"
-            className="flex-1 flex items-center gap-2.5 min-w-0 text-left rounded-lg hover:bg-[#13244B] p-1.5 transition-colors"
+            className="flex-1 flex min-h-11 items-center gap-2.5 min-w-0 text-left rounded-lg hover:bg-[#13244B] p-1.5 transition-colors"
           >
             <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-700 to-indigo-600 border border-blue-400/30 flex items-center justify-center text-xs font-bold text-white shrink-0 overflow-hidden">
               {avatar
@@ -328,7 +328,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onLogout || (() => handleNav('landing'))}
             title="Sair da conta"
             aria-label="Sair da conta"
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-[#13244B] transition-colors"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-[#13244B] transition-colors"
           >
             <LogOut className="w-4 h-4" />
           </button>

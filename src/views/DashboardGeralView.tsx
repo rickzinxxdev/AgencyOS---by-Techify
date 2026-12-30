@@ -360,8 +360,8 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
     setIsNewTransactionModalOpen(false);
   };
 
-  // AI Strategic Consultant using Gemini 3.8 Flash
-  const handleAskGemini = async (presetQuestion?: string) => {
+  // AI Strategic Consultant (Will)
+  const handleAskWill = async (presetQuestion?: string) => {
     const question = presetQuestion || aiPrompt;
     if (!question) return;
 
@@ -422,7 +422,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
   );
 
   return (
-    <div className="min-h-full bg-[#070D1F] text-slate-100 font-sans p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in select-none">
+    <div className="min-h-full bg-[#070D1F] text-slate-100 font-sans p-3.5 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 rounded-3xl animate-fade-in select-none">
       {/* Top Header matching Screenshot */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-[#14234B]">
         <div>
@@ -465,14 +465,14 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
             <span>Novo Projeto</span>
           </button>
 
-          {/* Quick Action: Gemini AI Copilot */}
+          {/* Quick Action: Will */}
           <button
             onClick={() => setIsAIModalOpen(true)}
             className="flex items-center gap-1.5 px-3 py-2 bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-600 hover:to-indigo-600 text-white text-xs font-semibold rounded-xl border border-blue-400/30 shadow-lg shadow-indigo-900/30 transition-all cursor-pointer shrink-0"
-            title="Abrir Copilot IA Gemini"
+            title="Abrir o Will"
           >
             <Bot className="w-3.5 h-3.5 text-blue-300" />
-            <span>Copilot Gemini</span>
+            <span>Will</span>
           </button>
 
           {/* User Account Chip */}
@@ -542,7 +542,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
                   }}
                   className="w-full text-left px-3 py-2 text-xs text-blue-400 hover:bg-[#142552] rounded-xl transition-colors cursor-pointer"
                 >
-                  Diagnóstico IA Gemini
+                  Diagnóstico do Will
                 </button>
               </div>
             )}
@@ -551,9 +551,9 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
       </div>
 
       {/* Top 4 KPI Metric Cards (Matching Screenshot) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         {/* Card 1: MRR */}
-        <div className="bg-[#0A132C] border border-[#152554] hover:border-blue-500/40 rounded-2xl p-5 shadow-lg shadow-blue-950/20 transition-all group">
+        <div className="bg-[#0A132C] border border-[#152554] hover:border-blue-500/40 rounded-2xl p-4 sm:p-5 shadow-lg shadow-blue-950/20 transition-all group">
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-xl bg-[#0F2047] border border-blue-500/30 text-blue-400 flex items-center justify-center shadow-inner">
               <DollarSign className="w-5 h-5" />
@@ -564,14 +564,14 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
           <div className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase mt-4">
             MRR
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+          <div className="text-xl sm:text-3xl font-extrabold text-white tracking-tight mt-1 break-words">
             {currentMRR}
           </div>
           <div className="text-xs text-slate-500 mt-2">{latestKpi ? 'Indicador registrado' : 'Aguardando KPIs'}</div>
         </div>
 
         {/* Card 2: Clientes Ativos */}
-        <div className="bg-[#0A132C] border border-[#152554] hover:border-blue-500/40 rounded-2xl p-5 shadow-lg shadow-blue-950/20 transition-all group">
+        <div className="bg-[#0A132C] border border-[#152554] hover:border-blue-500/40 rounded-2xl p-4 sm:p-5 shadow-lg shadow-blue-950/20 transition-all group">
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-xl bg-[#0F2047] border border-blue-500/30 text-blue-400 flex items-center justify-center shadow-inner">
               <Users className="w-5 h-5" />
@@ -581,14 +581,14 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
           <div className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase mt-4">
             Clientes Ativos
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+          <div className="text-xl sm:text-3xl font-extrabold text-white tracking-tight mt-1 break-words">
             {activeClientsCount}
           </div>
           <div className="text-xs text-slate-500 mt-2">{latestKpi ? 'Indicador registrado' : 'Aguardando KPIs'}</div>
         </div>
 
         {/* Card 3: Churn Rate */}
-        <div className="bg-[#0A132C] border border-[#152554] hover:border-blue-500/40 rounded-2xl p-5 shadow-lg shadow-blue-950/20 transition-all group">
+        <div className="bg-[#0A132C] border border-[#152554] hover:border-blue-500/40 rounded-2xl p-4 sm:p-5 shadow-lg shadow-blue-950/20 transition-all group">
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-xl bg-[#0F2047] border border-blue-500/30 text-blue-400 flex items-center justify-center shadow-inner">
               <TrendingDown className="w-5 h-5" />
@@ -598,14 +598,14 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
           <div className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase mt-4">
             Churn Rate
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+          <div className="text-xl sm:text-3xl font-extrabold text-white tracking-tight mt-1 break-words">
             {churnRateStr}
           </div>
           <div className="text-xs text-slate-500 mt-2">{latestKpi ? 'Indicador registrado' : 'Aguardando KPIs'}</div>
         </div>
 
         {/* Card 4: ROAS Médio */}
-        <div className="bg-[#0A132C] border border-[#152554] hover:border-blue-500/40 rounded-2xl p-5 shadow-lg shadow-blue-950/20 transition-all group">
+        <div className="bg-[#0A132C] border border-[#152554] hover:border-blue-500/40 rounded-2xl p-4 sm:p-5 shadow-lg shadow-blue-950/20 transition-all group">
           <div className="flex items-center justify-between">
             <div className="w-10 h-10 rounded-xl bg-[#0F2047] border border-blue-500/30 text-blue-400 flex items-center justify-center shadow-inner">
               <TrendingUp className="w-5 h-5" />
@@ -615,7 +615,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
           <div className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase mt-4">
             ROAS Médio
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+          <div className="text-xl sm:text-3xl font-extrabold text-white tracking-tight mt-1 break-words">
             {avgRoasStr}
           </div>
           <div className="text-xs text-slate-500 mt-2">{campaigns.length ? 'Calculado pelas campanhas' : 'Aguardando campanhas'}</div>
@@ -625,7 +625,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
       {/* Middle Section: Receita vs Despesas (8 cols) + Resumo financeiro (4 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left Card: Chart (8 cols) */}
-        <div className="lg:col-span-8 bg-[#0A132C] border border-[#152554] rounded-2xl p-5 sm:p-6 shadow-lg shadow-blue-950/20 flex flex-col justify-between">
+        <div className="lg:col-span-8 bg-[#0A132C] border border-[#152554] rounded-2xl p-4 sm:p-6 shadow-lg shadow-blue-950/20 flex flex-col justify-between">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4">
             <div>
               <h2 className="text-base font-bold text-white tracking-tight">
@@ -636,7 +636,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               {/* Legend matching screenshot */}
               <div className="flex items-center gap-3 text-xs">
                 <div className="flex items-center gap-1.5">
@@ -653,7 +653,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
               <select
                 value={chartPeriod}
                 onChange={(e) => setChartPeriod(e.target.value as any)}
-                className="bg-[#0D1838] border border-[#182B61] text-xs text-slate-300 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-blue-500 cursor-pointer"
+                className="min-h-11 max-w-full bg-[#0D1838] border border-[#182B61] text-xs text-slate-300 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-blue-500 cursor-pointer"
               >
                 <option value="12meses">Últimos 12 meses</option>
                 <option value="6meses">Últimos 6 meses</option>
@@ -888,7 +888,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
       {/* Bottom Section (3 equal columns matching screenshot) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Column 1: Projetos em andamento */}
-        <div className="bg-[#0A132C] border border-[#152554] rounded-2xl p-5 shadow-lg shadow-blue-950/20 flex flex-col justify-between">
+        <div className="bg-[#0A132C] border border-[#152554] rounded-2xl p-4 sm:p-5 shadow-lg shadow-blue-950/20 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-[#14244D]">
               <h2 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
@@ -940,7 +940,8 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
                         onClick={() =>
                           setActiveProjectMenuId(activeProjectMenuId === proj.id ? null : proj.id)
                         }
-                        className="p-1 text-slate-400 hover:text-white rounded hover:bg-[#14244D] transition-colors cursor-pointer"
+                        aria-label={`Ações de ${proj.title}`}
+                        className="inline-flex h-11 w-11 items-center justify-center text-slate-400 hover:text-white rounded-lg hover:bg-[#14244D] transition-colors cursor-pointer"
                       >
                         <MoreVertical className="w-3.5 h-3.5" />
                       </button>
@@ -984,7 +985,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
         </div>
 
         {/* Column 2: Performance de campanhas */}
-        <div className="bg-[#0A132C] border border-[#152554] rounded-2xl p-5 shadow-lg shadow-blue-950/20 flex flex-col justify-between">
+        <div className="bg-[#0A132C] border border-[#152554] rounded-2xl p-4 sm:p-5 shadow-lg shadow-blue-950/20 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-[#14244D]">
               <h2 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
@@ -1050,7 +1051,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
         </div>
 
         {/* Column 3: Atividades recentes */}
-        <div className="bg-[#0A132C] border border-[#152554] rounded-2xl p-5 shadow-lg shadow-blue-950/20 flex flex-col justify-between">
+        <div className="bg-[#0A132C] border border-[#152554] rounded-2xl p-4 sm:p-5 shadow-lg shadow-blue-950/20 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-[#14244D]">
               <h2 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
@@ -1336,7 +1337,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
         </div>
       )}
 
-      {/* Modal 4: Copilot IA Gemini Strategic Assistant */}
+      {/* Modal 4: Will Strategic Assistant */}
       {isAIModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div className="bg-[#0B152F] border border-[#1D3575] rounded-2xl w-full max-w-2xl p-6 shadow-2xl space-y-4">
@@ -1346,9 +1347,9 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
                   <Bot className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white">Copilot Estratégico Gemini</h3>
+                  <h3 className="text-base font-bold text-white">Will Estratégico</h3>
                   <p className="text-[11px] text-slate-400">
-                    Análise em tempo real das métricas da agência com Google Gemini
+                    Análise em tempo real das métricas da agência com o Will
                   </p>
                 </div>
               </div>
@@ -1363,14 +1364,14 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
             {/* Quick Prompts */}
             <div className="flex flex-wrap gap-2 text-xs">
               <button
-                onClick={() => handleAskGemini('Analise meu MRR registrado e sugira ações realistas para melhorá-lo. Se não houver dados, informe isso.')}
+                onClick={() => handleAskWill('Analise meu MRR registrado e sugira ações realistas para melhorá-lo. Se não houver dados, informe isso.')}
                 className="px-3 py-1.5 bg-[#0E1B3D] hover:bg-[#152B61] border border-[#182B61] rounded-xl text-blue-300 cursor-pointer transition-colors"
               >
                 📈 Como escalar o MRR?
               </button>
               <button
                 onClick={() =>
-                  handleAskGemini('Analise o ROAS apenas das campanhas cadastradas. Se não houver campanhas, explique quais dados registrar.')
+                  handleAskWill('Analise o ROAS apenas das campanhas cadastradas. Se não houver campanhas, explique quais dados registrar.')
                 }
                 className="px-3 py-1.5 bg-[#0E1B3D] hover:bg-[#152B61] border border-[#182B61] rounded-xl text-blue-300 cursor-pointer transition-colors"
               >
@@ -1378,7 +1379,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
               </button>
               <button
                 onClick={() =>
-                  handleAskGemini('Analise o churn registrado e sugira ações de retenção. Se não houver dados suficientes, explique o que falta.')
+                  handleAskWill('Analise o churn registrado e sugira ações de retenção. Se não houver dados suficientes, explique o que falta.')
                 }
                 className="px-3 py-1.5 bg-[#0E1B3D] hover:bg-[#152B61] border border-[#182B61] rounded-xl text-blue-300 cursor-pointer transition-colors"
               >
@@ -1392,12 +1393,12 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
                 type="text"
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleAskGemini()}
+                onKeyDown={(e) => e.key === 'Enter' && handleAskWill()}
                 placeholder="Pergunte qualquer coisa sobre o crescimento da sua agência..."
-                className="flex-1 bg-[#0E1B3D] border border-[#182855] rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                className="flex-1 min-w-0 bg-[#0E1B3D] border border-[#182855] rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
               />
               <button
-                onClick={() => handleAskGemini()}
+                onClick={() => handleAskWill()}
                 disabled={isAiLoading || !aiPrompt}
                 className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-lg shadow-blue-600/30"
               >
@@ -1410,7 +1411,7 @@ export const DashboardGeralView: React.FC<DashboardGeralViewProps> = ({
             {isAiLoading && (
               <div className="p-6 rounded-2xl bg-[#091126] border border-[#152758] flex items-center justify-center gap-3 text-xs text-blue-300">
                 <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
-                <span>O Gemini está analisando seus dados de MRR, ROAS e Projetos...</span>
+                <span>O Will está analisando seus dados de MRR, ROAS e Projetos...</span>
               </div>
             )}
 

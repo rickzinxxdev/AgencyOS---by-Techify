@@ -58,7 +58,17 @@ export const SocialHubView: React.FC = () => {
   const reload = useCallback(async () => {
     setLoading(true); setError('');
     try {
-      const configuration = await fetch('/api/social/config').then(r => r.json());
+      const configuration = await fetch('/api/social/config')
+        .then(async (r) => {
+          const data = await r.json().catch(() => null);
+          if (!r.ok || !data) throw Error('Não foi possível carregar as integrações sociais agora. Tente Atualizar em instantes.');
+          return data;
+        })
+        .catch((e) => {
+          throw e instanceof Error && e.message.startsWith('Não foi')
+            ? e
+            : Error('Não foi possível carregar as integrações sociais agora. Tente Atualizar em instantes.');
+        });
       setConfig(configuration);
       const [current, posts, inbox] = await Promise.all([api('status'), api('drafts'), api('messages')]);
       setState(current); setDrafts(posts.drafts || []); setMessages(inbox.messages || []);
@@ -213,7 +223,7 @@ export const SocialHubView: React.FC = () => {
     { id: 'planner', text: 'Planejador', icon: CalendarDays }, { id: 'inbox', text: 'Mensagens', icon: Inbox },
     { id: 'automation', text: 'Automações', icon: Bot }, { id: 'insights', text: 'Insights', icon: BarChart3 },
   ];
-  return <div className="space-y-5 pb-12 max-w-[1650px] mx-auto text-slate-100">
+  return <div className="space-y-4 sm:space-y-5 max-w-[1650px] mx-auto text-slate-100">
     <section className="rounded-[26px] border border-[#2A4166] bg-gradient-to-br from-[#123063] via-[#0E2146] to-[#081124] p-5 sm:p-8 relative overflow-hidden">
       <div className="absolute -right-20 -top-20 h-64 w-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="relative flex flex-col lg:flex-row gap-5 justify-between lg:items-center">
@@ -243,7 +253,7 @@ export const SocialHubView: React.FC = () => {
       </div>; })}
     </div>
 
-    <nav className="p-1.5 flex gap-1.5 overflow-x-auto bg-[#0A1428] border border-[#263B5D] rounded-2xl" aria-label="Ferramentas sociais">
+    <nav className="scroll-x-fade p-1.5 pr-8 flex gap-1.5 overflow-x-auto bg-[#0A1428] border border-[#263B5D] rounded-2xl" aria-label="Ferramentas sociais">
       {tabs.map(item => { const Icon = item.icon; return <button key={item.id} onClick={() => setTab(item.id)}
         className={'flex gap-2 items-center justify-center whitespace-nowrap rounded-xl px-4 py-3 text-xs font-bold transition-colors ' + (tab === item.id ? 'bg-[#1D3B6C] text-white ring-1 ring-blue-500/25' : 'text-slate-400 hover:bg-[#162D4C] hover:text-white')}>
         <Icon className="w-4 h-4" />{item.text}</button>; })}

@@ -3,12 +3,15 @@ import { randomUUID } from 'node:crypto';
 import { copilotServices, authenticateCopilot, canReadModule, CopilotError, formatCopilotError, type AgencyIdentity } from './copilotAuth.js';
 import { AREA_COLLECTIONS, COLLECTION_MODULE, OPERATIONS_GUIDE, safeAgencyRow, chooseArea, type CopilotArea } from './copilotKnowledge.js';
 import { registerCopilotMailRoutes } from './copilotMail.js';
+import { GoogleGenAI } from '@google/genai';
 import {
   willSystemPrompt, willDraftEmailSystem, willChat,
   estimateTokens, estimateTurnTokens,
   checkAndReserveWillTokens, debitWillTokens, getWillTokenBalance, recordWillAudit,
   type WillMessage, type WillTokenBalance,
 } from './willClient.js';
+import { hermesAvailability } from './hermesConnector.js';
+import { gerarDocumentoEmpresa } from './empresaDocumento.js';
 
 type ChatItem={role:'user'|'assistant';content:string;createdAt:string};
 const isText=(value:unknown,max:number)=>typeof value==='string'?value.trim().slice(0,max):'';
@@ -84,8 +87,66 @@ async function runWillTurn(
     resetsAt:balance.resetsAt,
   }};
 }
+async function modelAnswer(system:string,conversation:{role:string;content:string}[],maxTokens=1250){
+ const key=process.env.GEMINI_API_KEY||'';
+ if(key){
+  try{
+   const gemini=new GoogleGenAI({apiKey:key});
+   const response=await gemini.models.generateContent({
+    model:process.env.COPILOT_GEMINI_MODEL||'gemini-3.8-flash',
+    contents:conversation.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),
+    config:{systemInstruction:system,temperature:0.35,maxOutputTokens:maxTokens},
+   });
+   if(response.text?.trim())return {text:response.text.trim(),provider:'Gemini'};
+  }catch(error){console.warn('Copilot Gemini unavailable',error instanceof Error?error.name:'provider-error');}
+ }
+ const groq=process.env.GROQ_API_KEY;
+ if(groq){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),20000);
+  try{
+   const response=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+    method:'POST',signal:controller.signal,
+    headers:{Authorization:'Bearer '+groq,'Content-Type':'application/json'},
+    body:JSON.stringify({
+     model:process.env.COPILOT_GROQ_MODEL||'llama-3.3-70b-versatile',
+     messages:[{role:'system',content:system},...conversation],
+     max_tokens:Math.max(1600,maxTokens),temperature:0.35,
+    }),
+   });
+   if(response.ok){
+    const value:any=await response.json();
+    const text=value?.choices?.[0]?.message?.content;
+    if(typeof text==='string'&&text.trim())return {text:text.trim(),provider:'Groq'};
+   }else console.warn('Copilot Groq failed with status',response.status);
+  }catch(error){console.warn('Copilot Groq unavailable',error instanceof Error?error.name:'provider-error');}
+  finally{clearTimeout(timeout);}
+ }
+ throw new CopilotError(503,'O Will não está respondendo agora. Tente de novo em instantes.');
+}
+// Account-scoped usage budget shared by chat and empresa-documento.
+// Transaction prevents concurrent requests from bypassing the per-day cap
+// across serverless instances.
+async function consumeDailyBudget(user:AgencyIdentity){
+ const {db}=copilotServices();
+ const date=new Date().toISOString().slice(0,10).replace(/-/g,'');
+ const meter=db.doc('copilotUsage/'+user.uid+'/days/'+date);
+ await db.runTransaction(async tx=>{
+  const previous=await tx.get(meter);
+  const used=Number(previous.data()?.questions||0);
+  const max=Number(process.env.COPILOT_DAILY_QUESTION_LIMIT||80);
+  if(used>=Math.max(5,Math.min(300,max)))
+   throw new CopilotError(429,'Você atingiu o limite diário de perguntas da IA. Tente novamente amanhã.');
+  tx.set(meter,{questions:used+1,workspaceUid:user.ownerUid,updatedAt:new Date().toISOString()});
+ });
+}
 export function registerAgencyCopilotRoutes(app:Express){
  registerCopilotMailRoutes(app);
+ app.get('/api/copilot/engines',async(req,res)=>{
+  try{const user=await authenticateCopilot(req.headers.authorization);res.set('Cache-Control','private, no-store');
+   res.json({defaultEngine:'standard',hermes:hermesAvailability(user)});
+  }catch(e){formatCopilotError(res,e);}
+ });
  app.get('/api/copilot/will/balance',async(req,res)=>{
   try{
    const user=await authenticateCopilot(req.headers.authorization);
@@ -145,6 +206,7 @@ export function registerAgencyCopilotRoutes(app:Express){
    if(threadId!==undefined && (typeof threadId!=='string'||!/^[a-f0-9-]{36}$/.test(threadId)))
     throw new CopilotError(400,'Identificador da conversa inválido.');
    const {db}=copilotServices();
+   await consumeDailyBudget(user);
    const id=threadId||randomUUID(),ref=db.doc('copilotThreads/'+user.uid+'/threads/'+id);
    const old=await ref.get();
    if(old.exists && old.data()?.workspaceUid!==user.ownerUid)
@@ -178,6 +240,25 @@ export function registerAgencyCopilotRoutes(app:Express){
     content:'Objetivo: '+purpose+'\nDestinatário (se fornecido): '+recipient}];
    const result=await runWillTurn(db,user,system,conversation,'will.draft_email');
    res.json({draft:result.text,tokens:result.tokens});
+  }catch(e){formatCopilotError(res,e);}
+ });
+ // Documento por empresa: geração real (Gemini→Groq), nasce rascunho,
+ // exige confirm:true e audita no mesmo padrão de /tasks. A gravação na
+ // tela Empresas é local nesta etapa; aprovação humana antes de uso externo.
+ app.post('/api/copilot/empresa-documento',async(req,res)=>{
+  try{
+   const result=await gerarDocumentoEmpresa({
+    authenticate:authenticateCopilot,
+    modelAnswer:(system,conversation)=>modelAnswer(system,conversation,2200),
+    consumeDailyBudget,
+    audit:async(entry)=>{
+     const ref=copilotServices().db.collection('copilotActionAudit').doc();
+     await ref.set(entry);
+     return ref.id;
+    },
+   },req.headers.authorization,req.body);
+   res.set('Cache-Control','private, no-store');
+   res.json(result);
   }catch(e){formatCopilotError(res,e);}
  });
  app.post('/api/copilot/tasks',async(req,res)=>{

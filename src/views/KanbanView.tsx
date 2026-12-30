@@ -102,11 +102,11 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto pb-16">
+    <div className="space-y-4 sm:space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto">
       {/* Top Cards Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {columns.map((col) => (
-          <div key={col} className="p-4 rounded-xl bg-[#0e0e0e] border border-neutral-800 space-y-1">
+          <div key={col} className="p-3.5 sm:p-4 rounded-xl bg-[#0e0e0e] border border-neutral-800 space-y-1">
             <div className="text-xs font-bold text-neutral-400">{col}</div>
             <div className="text-2xl font-black text-white">{getTaskCount(col)}</div>
           </div>
@@ -120,20 +120,20 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
         </h3>
         <button
           onClick={openCreateModal}
-          className="px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+          className="min-h-11 px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
         >
-          <Plus className="w-4 h-4" /> + Novo Projeto
+          <Plus className="w-4 h-4" /> Novo Projeto
         </button>
       </div>
 
       {/* Kanban Columns Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 sm:gap-4">
         {columns.map((col) => {
           const colTasks = tasks.filter((t) => t.status === col);
           return (
             <div
               key={col}
-              className="p-3.5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 flex flex-col min-h-[400px] space-y-3"
+              className="p-3.5 rounded-2xl bg-[#0e0e0e] border border-neutral-800 flex flex-col md:min-h-[400px] space-y-3"
             >
               <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
                 <span className="font-bold text-white text-xs">{col}</span>
@@ -174,18 +174,18 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
                               <button
                                 onClick={() => onUpdateTaskStatus && onUpdateTaskStatus(t.id, prev)}
                                 title={`Mover para ${prev}`}
-                                className="p-1 rounded bg-neutral-900 hover:bg-neutral-800 text-neutral-300 cursor-pointer"
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 cursor-pointer"
                               >
-                                <ArrowLeft className="w-3 h-3" />
+                                <ArrowLeft className="w-4 h-4" />
                               </button>
                             )}
                             {next && (
                               <button
                                 onClick={() => onUpdateTaskStatus && onUpdateTaskStatus(t.id, next)}
                                 title={`Mover para ${next}`}
-                                className="p-1 rounded bg-neutral-900 hover:bg-neutral-800 text-white cursor-pointer"
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white cursor-pointer"
                               >
-                                <ArrowRight className="w-3 h-3" />
+                                <ArrowRight className="w-4 h-4" />
                               </button>
                             )}
                           </div>
@@ -196,12 +196,12 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
                               title="Editar projeto"
                               className="p-1 rounded bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white cursor-pointer"
                             >
-                              <Pencil className="w-3 h-3" />
+                              <Pencil className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => setTaskToDelete(t)}
                               title="Excluir projeto"
-                              className="p-1 text-neutral-500 hover:text-rose-400 cursor-pointer"
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-neutral-500 hover:text-rose-400 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -219,8 +219,8 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
 
       {/* Add / Edit Task Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md bg-[#0e0e0e] border border-neutral-700 rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 bg-black/80 overflow-y-auto backdrop-blur-sm animate-in fade-in">
+          <div className="my-auto w-full max-w-md bg-[#0e0e0e] border border-neutral-700 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
             <h3 className="text-base font-bold text-white">
               {taskToEdit ? 'Editar Projeto / Tarefa' : 'Criar Novo Projeto / Tarefa'}
             </h3>
@@ -298,8 +298,8 @@ export const KanbanView: React.FC<KanbanViewProps> = ({
 
       {/* Delete Confirmation Modal */}
       {taskToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md bg-[#121212] border border-neutral-700 rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 bg-black/80 overflow-y-auto backdrop-blur-sm animate-in fade-in">
+          <div className="my-auto w-full max-w-md bg-[#121212] border border-neutral-700 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-400">
               <AlertCircle className="w-6 h-6 shrink-0" />
               <h3 className="text-base font-bold text-white">Confirmar Exclusão de Projeto</h3>

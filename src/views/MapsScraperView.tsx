@@ -340,7 +340,7 @@ export const MapsScraperView: React.FC<MapsScraperViewProps> = ({
   });
 
   return (
-    <div className="space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto pb-16">
+    <div className="space-y-4 sm:space-y-6 text-neutral-200 font-sans max-w-7xl mx-auto">
       {/* Search Header */}
       <div className="p-4 rounded-2xl bg-[#0e0e0e] border border-neutral-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
         <div className="flex items-center gap-3">

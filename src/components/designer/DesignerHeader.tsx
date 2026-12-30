@@ -143,7 +143,7 @@ export const DesignerHeader: React.FC<DesignerHeaderProps> = ({
 
       {/* Navigation Tabs (Sticky & Isolated Scrolling) */}
       <div className="sticky top-0 z-20 bg-[#0a0a0a]/95 backdrop-blur-md py-2.5 -mx-1 px-1 border-b border-neutral-800/80">
-        <div className="flex items-center gap-2 overflow-x-auto overscroll-x-contain scrollbar-none py-0.5">
+        <div className="scroll-x-fade flex items-center gap-2 overflow-x-auto overscroll-x-contain scrollbar-none py-0.5 pr-8">
           <button
             onClick={() => setActiveTab('criativos')}
             className={`px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${

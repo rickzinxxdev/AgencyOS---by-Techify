@@ -385,7 +385,7 @@ export const AdminView: React.FC<{ currentUser?: FirestoreUserProfile | null }> 
         <p className="text-[11px] text-slate-500 mt-1">{item.note}</p></div>; })}
     </section>
 
-    <nav className="flex items-center gap-1.5 overflow-x-auto p-1.5 rounded-2xl bg-[#0A1427] border border-[#243957]" aria-label="Áreas administrativas">
+    <nav className="scroll-x-fade flex items-center gap-1.5 overflow-x-auto p-1.5 pr-8 rounded-2xl bg-[#0A1427] border border-[#243957]" aria-label="Áreas administrativas">
       {tabs.map(t => { const Icon = t.icon; return <button type="button" key={t.id} onClick={() => { setTab(t.id); setSearch(''); setFilter('all'); }}
         className={'whitespace-nowrap flex gap-2 items-center px-4 py-3 rounded-xl text-xs font-bold transition-colors ' + (tab === t.id ? 'bg-[#1D3C70] text-white ring-1 ring-blue-500/30' : 'text-slate-400 hover:text-white hover:bg-[#152A4D]')}>
         <Icon className="h-4 w-4" />{t.label}{typeof t.count === 'number' && <span className="rounded-lg px-1.5 py-0.5 bg-white/10">{t.count}</span>}</button>; })}
